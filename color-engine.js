@@ -3,16 +3,39 @@
 class ColorEngine {
     constructor() {
         this.masterPigments = [
+            // Primary Colors
             { name: 'Cadmium Red', rgb: [227, 38, 54] },
             { name: 'Phthalo Blue', rgb: [0, 48, 143] },
             { name: 'Cadmium Yellow', rgb: [255, 215, 0] },
+            
+            // Secondary Colors
             { name: 'Phthalo Green', rgb: [0, 107, 80] },
-            { name: 'Alizarin Crimson', rgb: [227, 38, 54] },
             { name: 'Ultramarine Blue', rgb: [65, 105, 225] },
-            { name: 'Lemon Yellow', rgb: [255, 244, 79] },
-            { name: 'Viridian', rgb: [64, 130, 109] },
-            { name: 'Burnt Sienna', rgb: [138, 68, 43] },
+            { name: 'Alizarin Crimson', rgb: [227, 38, 54] },
+            
+            // Modern Vibrant Colors
+            { name: 'Cerulean Blue', rgb: [0, 123, 167] },
+            { name: 'Turquoise', rgb: [64, 224, 208] },
+            { name: 'Teal', rgb: [0, 128, 128] },
+            { name: 'Magenta', rgb: [255, 0, 255] },
+            { name: 'Hot Pink', rgb: [255, 105, 180] },
+            { name: 'Electric Blue', rgb: [125, 249, 255] },
+            
+            // Warm Earth Tones
+            { name: 'Vermilion', rgb: [227, 66, 52] },
+            { name: 'Cadmium Orange', rgb: [255, 97, 3] },
+            { name: 'Indian Yellow', rgb: [255, 168, 36] },
+            { name: 'Burnt Umber', rgb: [138, 51, 36] },
+            { name: 'Raw Sienna', rgb: [214, 138, 89] },
             { name: 'Yellow Ochre', rgb: [203, 153, 0] },
+            
+            // Greens & Special
+            { name: 'Viridian', rgb: [64, 130, 109] },
+            { name: 'Sap Green', rgb: [80, 125, 42] },
+            { name: 'Lavender', rgb: [230, 230, 250] },
+            
+            // Neutrals
+            { name: 'Burnt Sienna', rgb: [138, 68, 43] },
             { name: 'Ivory Black', rgb: [41, 36, 33] },
             { name: 'Titanium White', rgb: [251, 250, 250] }
         ];

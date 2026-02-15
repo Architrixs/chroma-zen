@@ -20,7 +20,17 @@
                     <circle cx="32" cy="32" r="28" stroke="#e2e8f0" stroke-width="4" fill="none" />
                     <circle id="accuracy-ring" cx="32" cy="32" r="28" stroke="#4ade80" stroke-width="4" fill="none" stroke-dasharray="175.9" stroke-dashoffset="175.9" class="transition-all duration-1000 ease-out" />
                 </svg>
-                <div id="target-orb" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full shadow-inner border border-white/20"></div>
+                <div id="target-orb" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full shadow-inner border border-white/20 cursor-pointer group">
+                    <div id="famous-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-yellow-300 to-orange-400 rounded-full flex items-center justify-center shadow-md opacity-0 transition-opacity duration-300">
+                        <i data-lucide="sparkles" class="w-2.5 h-2.5 text-white"></i>
+                    </div>
+                    <div id="color-tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                        <div id="tooltip-name" class="font-semibold mb-1"></div>
+                        <div id="tooltip-rgb"></div>
+                        <div id="tooltip-hex"></div>
+                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 -mb-1 border-4 border-transparent border-b-gray-800"></div>
+                    </div>
+                </div>
             </div>
             <div id="accuracy-text" class="text-sm font-bold text-gray-600">0% Match</div>
         </div>
@@ -34,6 +44,12 @@
                 <span class="text-xs uppercase tracking-widest text-gray-500">Drops</span>
                 <span id="drop-count" class="font-bold text-gray-800">0</span>
                 <span class="text-xs text-gray-400">/ <span id="par-drops">?</span></span>
+            </div>
+            <div class="mt-2 flex items-center gap-2">
+                <button id="mute-btn" class="text-gray-400 hover:text-gray-700 transition-colors">
+                    <i data-lucide="volume-2" class="w-4 h-4" id="volume-icon"></i>
+                </button>
+                <input type="range" id="volume-slider" min="0" max="100" value="50" class="w-20 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer">
             </div>
             <div class="mt-2 flex gap-2">
                 <button id="clear-btn" class="text-xs text-red-400 hover:text-red-600 font-semibold flex items-center gap-1">
@@ -66,7 +82,7 @@
             <div id="answer-content" class="mt-3 text-sm text-gray-700 space-y-1"></div>
             <div class="mt-4 flex justify-center gap-3">
                 <button id="answer-close" class="px-4 py-2 rounded-full bg-gray-800 text-white text-sm">Close</button>
-                <button id="answer-skip" class="px-4 py-2 rounded-full bg-white/80 border border-white/40 text-gray-700 text-sm">Skip</button>
+                <button id="answer-skip" type="button" class="px-4 py-2 rounded-full bg-white/80 border border-white/40 text-gray-700 text-sm hover:bg-gray-100 transition-colors cursor-pointer">Skip</button>
             </div>
         </div>
     </div>

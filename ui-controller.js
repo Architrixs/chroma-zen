@@ -111,6 +111,7 @@ class UIController {
             accuracyRing: document.getElementById('accuracy-ring'),
             accuracyText: document.getElementById('accuracy-text'),
             targetOrb: document.getElementById('target-orb'),
+            famousBadge: document.getElementById('famous-badge'),
             paletteContainer: document.getElementById('palette-container'),
             levelDisplay: document.getElementById('level-display'),
             dropCount: document.getElementById('drop-count'),
@@ -129,6 +130,9 @@ class UIController {
             waterBtn: document.getElementById('water-btn'),
             whiteBtn: document.getElementById('white-btn'),
             evaporateBtn: document.getElementById('evaporate-btn'),
+            muteBtn: document.getElementById('mute-btn'),
+            volumeSlider: document.getElementById('volume-slider'),
+            volumeIcon: document.getElementById('volume-icon'),
             footer: document.querySelector('footer')
         };
     }
@@ -143,7 +147,18 @@ class UIController {
         this.elements.answerOverlay.addEventListener('click', (e) => {
             if (e.target === this.elements.answerOverlay) this.hideAnswer();
         });
-        this.elements.answerSkip.addEventListener('click', () => this.handleAnswerSkip());
+        console.log('Answer skip button element:', this.elements.answerSkip);
+        if (this.elements.answerSkip) {
+            this.elements.answerSkip.addEventListener('click', (e) => {
+                console.log('Skip button click event fired');
+                e.stopPropagation();
+                e.preventDefault();
+                this.handleAnswerSkip();
+            });
+            console.log('Skip button event listener attached');
+        } else {
+            console.error('Skip button element not found!');
+        }
 
         // Control buttons
         this.elements.clearBtn.addEventListener('click', () => this.handleClear());
@@ -151,6 +166,61 @@ class UIController {
         this.elements.waterBtn.addEventListener('click', () => this.handleWater());
         this.elements.whiteBtn.addEventListener('click', () => this.handleWhite());
         this.elements.evaporateBtn.addEventListener('click', () => this.handleEvaporate());
+
+        // Volume controls
+        if (this.elements.volumeSlider) {
+            this.elements.volumeSlider.addEventListener('input', (e) => {
+                const volume = e.target.value / 100;
+                this.audioEngine.setVolume(volume);
+                // Save to localStorage
+                localStorage.setItem('chromaZenVolume', e.target.value);
+                // Update mute state if volume > 0
+                if (volume > 0 && !this.audioEngine.enabled) {
+                    this.audioEngine.setEnabled(true);
+                    this.updateVolumeIcon(true);
+                }
+            });
+            
+            // Load saved volume
+            const savedVolume = localStorage.getItem('chromaZenVolume');
+            if (savedVolume !== null) {
+                this.elements.volumeSlider.value = savedVolume;
+                this.audioEngine.setVolume(savedVolume / 100);
+            }
+        }
+        
+        if (this.elements.muteBtn) {
+            this.elements.muteBtn.addEventListener('click', () => {
+                const isEnabled = !this.audioEngine.enabled;
+                this.audioEngine.setEnabled(isEnabled);
+                this.updateVolumeIcon(isEnabled);
+                // Save mute state
+                localStorage.setItem('chromaZenMuted', !isEnabled);
+            });
+            
+            // Load saved mute state
+            const isMuted = localStorage.getItem('chromaZenMuted') === 'true';
+            if (isMuted) {
+                this.audioEngine.setEnabled(false);
+                this.updateVolumeIcon(false);
+            }
+        }
+    }
+    
+    // Update volume icon based on mute state
+    updateVolumeIcon(isEnabled) {
+        if (!this.elements.volumeIcon) return;
+        
+        if (isEnabled) {
+            this.elements.volumeIcon.setAttribute('data-lucide', 'volume-2');
+        } else {
+            this.elements.volumeIcon.setAttribute('data-lucide', 'volume-x');
+        }
+        
+        // Re-initialize lucide icons
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
     }
 
     initializeVisuals() {
@@ -236,10 +306,26 @@ class UIController {
     }
 
     handleAnswerSkip() {
-        if (this.isComplete) return;
+        console.log('Skip button clicked');
+        console.log('isComplete:', this.isComplete);
+        if (this.isComplete) {
+            console.log('Skipping - level is already complete');
+            return;
+        }
+        console.log('Hiding answer and going to next level');
+        
+        // Simply hide the answer dialog and go to next level
         this.hideAnswer();
-        if (window.gameController) {
-            window.gameController.nextLevel();
+        
+        // Try window.gameController first, then this.gameController
+        const controller = window.gameController || this.gameController;
+        if (controller) {
+            console.log('Calling nextLevel');
+            controller.nextLevel();
+        } else {
+            console.error('gameController not available');
+            console.log('window.gameController:', window.gameController);
+            console.log('this.gameController:', this.gameController);
         }
     }
 
@@ -255,6 +341,32 @@ class UIController {
             const [tr, tg, tb] = state.targetColor;
             this.elements.targetOrb.style.backgroundColor = `rgb(${tr}, ${tg}, ${tb})`;
             if (this.visuals) this.visuals.updateTargetColor(tr, tg, tb);
+        }
+
+        // Show/hide famous color badge based on current level
+        if (this.elements.famousBadge) {
+            const isFamous = state.levelNumber <= 10;
+            if (isFamous) {
+                this.elements.famousBadge.classList.remove('opacity-0');
+                this.elements.famousBadge.classList.add('opacity-100');
+                this.initializeIcons();
+            } else {
+                this.elements.famousBadge.classList.add('opacity-0');
+                this.elements.famousBadge.classList.remove('opacity-100');
+            }
+        }
+
+        // Update target orb tooltip with color name and hex
+        const tooltipName = document.getElementById('tooltip-name');
+        const tooltipRgb = document.getElementById('tooltip-rgb');
+        const tooltipHex = document.getElementById('tooltip-hex');
+        if (tooltipName && tooltipRgb && tooltipHex && state.targetColor) {
+            const [r, g, b] = state.targetColor;
+            const hex = this.colorEngine.rgbToHex(r, g, b).toUpperCase();
+            const colorName = (state.levelNumber <= 10 && this.famousColorName) ? this.famousColorName : `Level ${state.levelNumber}`;
+            tooltipName.textContent = colorName;
+            tooltipRgb.textContent = `RGB(${r}, ${g}, ${b})`;
+            tooltipHex.textContent = hex;
         }
 
         const offset = 175.9 - (175.9 * (state.accuracy / 100));
@@ -375,6 +487,15 @@ class UIController {
         // Check if clear limit reached
         if (this.clearCount >= 3) {
             console.log('Clear limit reached (3 clears per level)');
+            return;
+        }
+        
+        // Check if pool is already empty/clear
+        const currentColor = this.gameLogic.getCurrentMixColor();
+        const isEmpty = currentColor[0] === 255 && currentColor[1] === 255 && currentColor[2] === 255;
+        
+        if (isEmpty) {
+            console.log('Pool is already empty, not consuming clear');
             return;
         }
         
@@ -622,6 +743,10 @@ class UIController {
         this.perfectAchieved = false; // Reset perfect achievement state
         this.clearCount = 0; // Reset clear count for new level
         this.hasStarted = true; // Ensure game is started when level loads
+        
+        // Store famous color info
+        this.isFamousColorLevel = levelData.isFamousColor || false;
+        this.famousColorName = levelData.famousColorName || null;
 
         this.setFooterHidden(false);
         this.hideNextLevelButton(); // Hide persistent button

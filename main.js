@@ -302,13 +302,15 @@ let uiController;
 // Initialize game when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     gameController = new GameController();
-    gameController.start();
-    uiController = gameController.uiController;
+    
+    // Make gameController globally accessible BEFORE starting
+    window.gameController = gameController;
+    
+    gameController.start().then(() => {
+        uiController = gameController.uiController;
+        window.uiController = uiController;
+    });
 });
-
-// Make gameController and uiController globally accessible for button callbacks
-window.gameController = gameController;
-window.uiController = uiController;
 
 // Export for testing
 if (typeof module !== 'undefined' && module.exports) {
